@@ -7,78 +7,198 @@
 const char *ESPECIALIDADES[QTD_ESPECIALIDADES] = {"Cardiologia", "Ortopedia", "Dermatologia"};
 const char *HOSPITAIS[QTD_ESPECIALIDADES]      = {"Hospital Central", "Clinica Vida", "Hospital Sao Lucas"};
 const char *DIAS[QTD_DIAS]                     = {"Segunda-feira", "Terca-feira", "Quinta-feira", "Sexta-feira"};
+const char *PERIODOS[QTD_PERIODOS] = {"Manha", "Tarde"};
 
-void gerarDisponibilidade(int disp[QTD_ESPECIALIDADES][QTD_DIAS]) {
+void gerarDisponibilidade(int disp[QTD_ESPECIALIDADES][QTD_DIAS][QTD_PERIODOS]) {
     for (int i = 0; i < QTD_ESPECIALIDADES; i++) {
         for (int j = 0; j < QTD_DIAS; j++) {
-            disp[i][j] = rand() % 2; // 0 = indisponivel, 1 = disponivel
+            for (int k = 0; k < QTD_PERIODOS; k++) {
+                disp[i][j][k] = rand() % 2; // 0 = indisponivel, 1 = disponivel
+            }
         }
     }
 }
 
-void marcarConsulta(Consulta lista[], int *totalConsultas, char usuarioLogado[], int disp[QTD_ESPECIALIDADES][QTD_DIAS]) {
+void atualizarDisponibilidade(
+    Consulta lista[], 
+    int totalConsultas,
+    int disp[QTD_ESPECIALIDADES][QTD_DIAS][QTD_PERIODOS]) {
+
+    for (int i = 0; i < totalConsultas; i++) {
+        for (int j = 0; j < QTD_ESPECIALIDADES; j++) {
+            for (int k = 0; k < QTD_DIAS; k++) {
+                for (int p = 0; p < QTD_PERIODOS; p++) {
+
+                if (strcmp(lista[i].especialidade, ESPECIALIDADES[j]) == 0 &&
+                    strcmp(lista[i].dia, DIAS[k]) == 0 &&
+                    strcmp(lista[i].periodo, PERIODOS[p]) == 0) {
+
+                    disp[j][k][p] = 0;
+
+                        
+                        }
+                }
+            }
+        }
+    }
+}
+
+
+void marcarConsulta(Consulta lista[], int *totalConsultas,
+                    char usuarioLogado[],
+                    int disp[QTD_ESPECIALIDADES][QTD_DIAS][QTD_PERIODOS]) {
+
     if (*totalConsultas >= MAX_CONSULTAS) {
         printf("\nLimite maximo de consultas atingido!\n");
         return;
     }
 
-    int esp, dia;
+    int esp, dia, periodo;
+    int temVaga = 0;
+    int caractere;
 
+    // Escolha da especialidade
     printf("\n=== ESCOLHA A ESPECIALIDADE ===\n");
-    for (int i = 0; i < QTD_ESPECIALIDADES; i++) {
-        printf("%d - %s (%s)\n", i + 1, ESPECIALIDADES[i], HOSPITAIS[i]);
-    }
-    printf("Opcao: ");
-    scanf("%d", &esp);
-    getchar();
-    esp--; // Ajusta para o indice do vetor (0 a 2)
 
-    if (esp < 0 || esp >= QTD_ESPECIALIDADES) {
-        printf("Especialidade invalida!\n");
+    for (int i = 0; i < QTD_ESPECIALIDADES; i++) {
+        printf("%d - %s\n", i + 1, ESPECIALIDADES[i]);
+    }
+
+    printf("Opcao: ");
+
+    if (scanf("%d", &esp) != 1) {
+        while ((caractere = getchar()) != '\n' && caractere != EOF);
+        printf("\nEntrada invalida!\n");
         return;
     }
 
+    while ((caractere = getchar()) != '\n' && caractere != EOF);
+
+    esp--;
+
+    if (esp < 0 || esp >= QTD_ESPECIALIDADES) {
+        printf("\nEspecialidade invalida!\n");
+        return;
+    }
+
+    // Escolha do dia
     printf("\n=== DIAS DISPONIVEIS PARA %s ===\n", ESPECIALIDADES[esp]);
-    int temVaga = 0;
+
     for (int j = 0; j < QTD_DIAS; j++) {
-        if (disp[esp][j] == 1) {
-            printf("%d - %s [DISPONIVEL]\n", j + 1, DIAS[j]);
+
+        temVaga = 0;
+
+        for (int p = 0; p < QTD_PERIODOS; p++) {
+            if (disp[esp][j][p] == 1) {
+                temVaga = 1;
+            }
+        }
+
+        if (temVaga) {
+            printf("%d - %s\n", j + 1, DIAS[j]);
+        }
+    }
+
+    printf("Escolha o numero do dia: ");
+
+    if (scanf("%d", &dia) != 1) {
+        while ((caractere = getchar()) != '\n' && caractere != EOF);
+        printf("\nEntrada invalida!\n");
+        return;
+    }
+
+    while ((caractere = getchar()) != '\n' && caractere != EOF);
+
+    dia--;
+
+    if (dia < 0 || dia >= QTD_DIAS) {
+        printf("\nDia invalido!\n");
+        return;
+    }
+
+    // Verifica se existe algum periodo disponivel
+    temVaga = 0;
+
+    for (int p = 0; p < QTD_PERIODOS; p++) {
+        if (disp[esp][dia][p] == 1) {
             temVaga = 1;
-        } else {
-            printf("%d - %s [INDISPONIVEL]\n", j + 1, DIAS[j]);
         }
     }
 
     if (!temVaga) {
-        printf("\nNao ha vagas disponiveis para esta especialidade neste acesso.\n");
+        printf("\nNao ha vagas nesse dia!\n");
         return;
     }
 
-    printf("Escolha o numero do dia: ");
-    scanf("%d", &dia);
-    getchar();
-    dia--;
+    // Escolha do periodo
+    printf("\n=== PERIODOS DISPONIVEIS ===\n");
 
-    if (dia < 0 || dia >= QTD_DIAS || disp[esp][dia] == 0) {
-        printf("Dia invalido ou indisponivel!\n");
+    for (int p = 0; p < QTD_PERIODOS; p++) {
+        if (disp[esp][dia][p] == 1) {
+            printf("%d - %s\n", p + 1, PERIODOS[p]);
+        }
+    }
+
+    printf("Escolha o periodo: ");
+
+    if (scanf("%d", &periodo) != 1) {
+        while ((caractere = getchar()) != '\n' && caractere != EOF);
+        printf("\nEntrada invalida!\n");
         return;
     }
 
-    // Salva a consulta no vetor e atualiza o contador via ponteiro
+    while ((caractere = getchar()) != '\n' && caractere != EOF);
+
+    periodo--;
+
+    if (periodo < 0 || periodo >= QTD_PERIODOS ||
+        disp[esp][dia][periodo] == 0) {
+
+        printf("\nPeriodo invalido ou indisponivel!\n");
+        return;
+    }
+
+    // Confirma os dados antes de salvar
+    printf("\n=== CONFIRMACAO DA CONSULTA ===\n");
+    printf("Especialidade: %s\n", ESPECIALIDADES[esp]);
+    printf("Hospital: %s\n", HOSPITAIS[esp]);
+    printf("Dia: %s\n", DIAS[dia]);
+    printf("Periodo: %s\n", PERIODOS[periodo]);
+
+    printf("\nDeseja confirmar? (1 - Sim / 0 - Nao): ");
+
+    int confirmar;
+
+    if (scanf("%d", &confirmar) != 1) {
+        while ((caractere = getchar()) != '\n' && caractere != EOF);
+        printf("\nEntrada invalida!\n");
+        return;
+    }
+
+    while ((caractere = getchar()) != '\n' && caractere != EOF);
+
+    if (confirmar != 1) {
+        printf("\nAgendamento cancelado.\n");
+        return;
+    }
+
+    // Salva os dados no vetor
     strcpy(lista[*totalConsultas].usuarioDono, usuarioLogado);
     strcpy(lista[*totalConsultas].especialidade, ESPECIALIDADES[esp]);
     strcpy(lista[*totalConsultas].hospital, HOSPITAIS[esp]);
     strcpy(lista[*totalConsultas].dia, DIAS[dia]);
+    strcpy(lista[*totalConsultas].periodo, PERIODOS[periodo]);
+
     (*totalConsultas)++;
 
-    // salva as consultas
-    salvarConsultas(lista, *totalConsultas);
+    // Atualiza a disponibilidade
+    disp[esp][dia][periodo] = 0;
 
-    // Marca o dia como ocupado neste login
-    disp[esp][dia] = 0;
+    salvarConsultas(lista, *totalConsultas);
 
     printf("\nConsulta marcada com sucesso!\n");
 }
+
 
 void listarConsultas(Consulta lista[], int totalConsultas, char usuarioLogado[]) {
     int encontrou = 0;
@@ -86,10 +206,11 @@ void listarConsultas(Consulta lista[], int totalConsultas, char usuarioLogado[])
     printf("\n=== SUAS CONSULTAS MARCADAS ===\n");
     for (int i = 0; i < totalConsultas; i++) {
         if (strcmp(lista[i].usuarioDono, usuarioLogado) == 0) {
-            printf("- %s | %s | %s\n",
-                   lista[i].especialidade,
-                   lista[i].hospital,
-                   lista[i].dia);
+            printf("- %s | %s | %s | %s\n",
+            lista[i].especialidade,
+            lista[i].hospital,
+            lista[i].dia,
+            lista[i].periodo);
             encontrou = 1;
         }
     }
@@ -99,12 +220,16 @@ void listarConsultas(Consulta lista[], int totalConsultas, char usuarioLogado[])
     }
 }
 
+
 void menuUsuario(Consulta lista[], int *totalConsultas, char usuarioLogado[]) {
-    int disp[QTD_ESPECIALIDADES][QTD_DIAS];
+    int disp[QTD_ESPECIALIDADES][QTD_DIAS][QTD_PERIODOS];
     int opcao;
 
     // Gera nova disponibilidade aleatoria a cada login
     gerarDisponibilidade(disp);
+
+    // Atualiza os dias que ja possuem consultas
+    atualizarDisponibilidade(lista, *totalConsultas, disp);
 
     do {
         printf("\n==== MENU DO USUARIO (%s) ====\n", usuarioLogado);
@@ -112,8 +237,24 @@ void menuUsuario(Consulta lista[], int *totalConsultas, char usuarioLogado[]) {
         printf("1 - Marcar consulta\n");
         printf("2 - Verificar consultas marcadas\n");
         printf("Escolha: ");
-        scanf("%d", &opcao);
-        getchar();
+
+        if (scanf("%d", &opcao) != 1) {
+
+        int caractere;
+
+        while ((caractere = getchar()) != '\n' && caractere != EOF) {
+    }
+
+        printf("\nEntrada invalida! Digite um numero.\n");
+
+        opcao = -1;
+
+        continue;
+}
+
+getchar();
+        
+        
 
         switch (opcao) {
             case 0:
@@ -139,28 +280,34 @@ void salvarConsultas(Consulta lista[], int totalConsultas) {
     }
 
     for (int i = 0; i < totalConsultas; i++) {
-        fprintf(arquivo, "%s;%s;%s;%s\n",
+        fprintf(arquivo, "%s;%s;%s;%s;%s\n",
                 lista[i].usuarioDono,
                 lista[i].especialidade,
                 lista[i].hospital,
-                lista[i].dia);
+                lista[i].dia,
+                lista[i].periodo);
     }
 
     fclose(arquivo);
 }
 
+
 void carregarConsultas(Consulta lista[], int *totalConsultas) {
+
     FILE *arquivo = fopen("consultas.txt", "r");
+
     if (arquivo == NULL) {
         return;
     }
 
     while (*totalConsultas < MAX_CONSULTAS &&
-           fscanf(arquivo, " %49[^;];%29[^;];%29[^;];%19[^\n]",
+           fscanf(arquivo, " %49[^;];%29[^;];%29[^;];%19[^;];%9[^\n]",
                   lista[*totalConsultas].usuarioDono,
                   lista[*totalConsultas].especialidade,
                   lista[*totalConsultas].hospital,
-                  lista[*totalConsultas].dia) == 4) {
+                  lista[*totalConsultas].dia,
+                  lista[*totalConsultas].periodo) == 5) {
+
         (*totalConsultas)++;
     }
 

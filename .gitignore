@@ -1,0 +1,6 @@
+*.exe
+*.out
+programa
+usuarios.txt
+consultas.txt
+.vscode/

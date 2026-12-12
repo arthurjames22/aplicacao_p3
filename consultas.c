@@ -29,9 +29,10 @@ void atualizarDisponibilidade(
             for (int k = 0; k < QTD_DIAS; k++) {
                 for (int p = 0; p < QTD_PERIODOS; p++) {
 
-                if (strcmp(lista[i].especialidade, ESPECIALIDADES[j]) == 0 &&
+                if (strcmp(lista[i].status, "Agendada") == 0 &&
+                    (strcmp(lista[i].especialidade, ESPECIALIDADES[j]) == 0 &&
                     strcmp(lista[i].dia, DIAS[k]) == 0 &&
-                    strcmp(lista[i].periodo, PERIODOS[p]) == 0) {
+                    strcmp(lista[i].periodo, PERIODOS[p]) == 0)) {
 
                     disp[j][k][p] = 0;
 
@@ -188,6 +189,7 @@ void marcarConsulta(Consulta lista[], int *totalConsultas,
     strcpy(lista[*totalConsultas].hospital, HOSPITAIS[esp]);
     strcpy(lista[*totalConsultas].dia, DIAS[dia]);
     strcpy(lista[*totalConsultas].periodo, PERIODOS[periodo]);
+    strcpy(lista[*totalConsultas].status, "Agendada");
 
     (*totalConsultas)++;
 
@@ -205,7 +207,8 @@ void listarConsultas(Consulta lista[], int totalConsultas, char usuarioLogado[])
 
     printf("\n=== SUAS CONSULTAS MARCADAS ===\n");
     for (int i = 0; i < totalConsultas; i++) {
-        if (strcmp(lista[i].usuarioDono, usuarioLogado) == 0) {
+       if (strcmp(lista[i].usuarioDono, usuarioLogado) == 0 &&
+            strcmp(lista[i].status, "Agendada") == 0) {
             printf("- %s | %s | %s | %s\n",
             lista[i].especialidade,
             lista[i].hospital,
@@ -235,7 +238,8 @@ void cancelarConsulta(
 
     for (int i = 0; i < *totalConsultas; i++) {
 
-        if (strcmp(lista[i].usuarioDono, usuarioLogado) == 0) {
+        if (strcmp(lista[i].usuarioDono, usuarioLogado) == 0 &&
+            strcmp(lista[i].status, "Agendada") == 0) {
 
             indices[quantidade] = i;
 
@@ -313,11 +317,7 @@ void cancelarConsulta(
         }
     }
 
-    for (int i = indice; i < *totalConsultas - 1; i++) {
-        lista[i] = lista[i + 1];
-    }
-
-    (*totalConsultas)--;
+    strcpy(lista[indice].status, "Cancelada");
 
     if (esp != -1 && dia != -1 && periodo != -1) {
         disp[esp][dia][periodo] = 1;
@@ -391,12 +391,13 @@ void salvarConsultas(Consulta lista[], int totalConsultas) {
     }
 
     for (int i = 0; i < totalConsultas; i++) {
-        fprintf(arquivo, "%s;%s;%s;%s;%s\n",
+        fprintf(arquivo, "%s;%s;%s;%s;%s;%s\n",
                 lista[i].usuarioDono,
                 lista[i].especialidade,
                 lista[i].hospital,
                 lista[i].dia,
-                lista[i].periodo);
+                lista[i].periodo,
+                lista[i].status);
     }
 
     fclose(arquivo);
@@ -412,13 +413,13 @@ void carregarConsultas(Consulta lista[], int *totalConsultas) {
     }
 
     while (*totalConsultas < MAX_CONSULTAS &&
-           fscanf(arquivo, " %49[^;];%29[^;];%29[^;];%19[^;];%9[^\n]",
-                  lista[*totalConsultas].usuarioDono,
-                  lista[*totalConsultas].especialidade,
-                  lista[*totalConsultas].hospital,
-                  lista[*totalConsultas].dia,
-                  lista[*totalConsultas].periodo) == 5) {
-
+          fscanf(arquivo, " %49[^;];%29[^;];%29[^;];%19[^;];%9[^;];%14[^\n]",
+            lista[*totalConsultas].usuarioDono,
+            lista[*totalConsultas].especialidade,
+            lista[*totalConsultas].hospital,
+            lista[*totalConsultas].dia,
+            lista[*totalConsultas].periodo,
+            lista[*totalConsultas].status) == 6) {
         (*totalConsultas)++;
     }
 

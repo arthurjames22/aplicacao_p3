@@ -12,6 +12,7 @@ typedef struct {
     char hospital[30];
     char dia[20];
     char periodo[10];
+    char status[15];
 } Consulta;
 
 

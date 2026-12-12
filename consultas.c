@@ -220,15 +220,122 @@ void listarConsultas(Consulta lista[], int totalConsultas, char usuarioLogado[])
     }
 }
 
+void cancelarConsulta(
+    Consulta lista[],
+    int *totalConsultas,
+    char usuarioLogado[],
+    int disp[QTD_ESPECIALIDADES][QTD_DIAS][QTD_PERIODOS]) {
+
+    int indices[MAX_CONSULTAS];
+    int quantidade = 0;
+    int opcao, confirmar;
+    int caractere;
+
+    printf("\n=== CANCELAR CONSULTA ===\n");
+
+    for (int i = 0; i < *totalConsultas; i++) {
+
+        if (strcmp(lista[i].usuarioDono, usuarioLogado) == 0) {
+
+            indices[quantidade] = i;
+
+            printf("\n%d - %s | %s | %s | %s\n",
+                   quantidade + 1,
+                   lista[i].especialidade,
+                   lista[i].hospital,
+                   lista[i].dia,
+                   lista[i].periodo);
+
+            quantidade++;
+        }
+    }
+
+    if (quantidade == 0) {
+        printf("\nVoce nao possui consultas para cancelar.\n");
+        return;
+    }
+
+    printf("\nEscolha a consulta que deseja cancelar: ");
+
+    if (scanf("%d", &opcao) != 1) {
+        while ((caractere = getchar()) != '\n' && caractere != EOF);
+        printf("\nEntrada invalida!\n");
+        return;
+    }
+
+    while ((caractere = getchar()) != '\n' && caractere != EOF);
+
+    if (opcao < 1 || opcao > quantidade) {
+        printf("\nOpcao invalida!\n");
+        return;
+    }
+
+    int indice = indices[opcao - 1];
+
+    printf("\n=== CONFIRMACAO DO CANCELAMENTO ===\n");
+    printf("Especialidade: %s\n", lista[indice].especialidade);
+    printf("Hospital: %s\n", lista[indice].hospital);
+    printf("Dia: %s\n", lista[indice].dia);
+    printf("Periodo: %s\n", lista[indice].periodo);
+
+    printf("\nDeseja realmente cancelar? (1 - Sim / 0 - Nao): ");
+
+    if (scanf("%d", &confirmar) != 1) {
+        while ((caractere = getchar()) != '\n' && caractere != EOF);
+        printf("\nEntrada invalida!\n");
+        return;
+    }
+
+    while ((caractere = getchar()) != '\n' && caractere != EOF);
+
+    if (confirmar != 1) {
+        printf("\nCancelamento interrompido.\n");
+        return;
+    }
+
+    int esp = -1, dia = -1, periodo = -1;
+
+    for (int i = 0; i < QTD_ESPECIALIDADES; i++) {
+        if (strcmp(lista[indice].especialidade, ESPECIALIDADES[i]) == 0) {
+            esp = i;
+        }
+    }
+
+    for (int i = 0; i < QTD_DIAS; i++) {
+        if (strcmp(lista[indice].dia, DIAS[i]) == 0) {
+            dia = i;
+        }
+    }
+
+    for (int i = 0; i < QTD_PERIODOS; i++) {
+        if (strcmp(lista[indice].periodo, PERIODOS[i]) == 0) {
+            periodo = i;
+        }
+    }
+
+    for (int i = indice; i < *totalConsultas - 1; i++) {
+        lista[i] = lista[i + 1];
+    }
+
+    (*totalConsultas)--;
+
+    if (esp != -1 && dia != -1 && periodo != -1) {
+        disp[esp][dia][periodo] = 1;
+    }
+
+    atualizarDisponibilidade(lista, *totalConsultas, disp);
+
+    salvarConsultas(lista, *totalConsultas);
+
+    printf("\nConsulta cancelada com sucesso!\n");
+}
 
 void menuUsuario(Consulta lista[], int *totalConsultas, char usuarioLogado[]) {
     int disp[QTD_ESPECIALIDADES][QTD_DIAS][QTD_PERIODOS];
     int opcao;
 
-    // Gera nova disponibilidade aleatoria a cada login
     gerarDisponibilidade(disp);
 
-    // Atualiza os dias que ja possuem consultas
     atualizarDisponibilidade(lista, *totalConsultas, disp);
 
     do {
@@ -236,6 +343,7 @@ void menuUsuario(Consulta lista[], int *totalConsultas, char usuarioLogado[]) {
         printf("0 - Voltar (Logout)\n");
         printf("1 - Marcar consulta\n");
         printf("2 - Verificar consultas marcadas\n");
+        printf("3 - Cancelar consulta\n");
         printf("Escolha: ");
 
         if (scanf("%d", &opcao) != 1) {
@@ -265,6 +373,9 @@ getchar();
                 break;
             case 2:
                 listarConsultas(lista, *totalConsultas, usuarioLogado);
+                break;
+            case 3:
+                cancelarConsulta(lista, totalConsultas, usuarioLogado, disp);
                 break;
             default:
                 printf("Opcao invalida!\n");

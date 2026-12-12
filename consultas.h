@@ -27,6 +27,12 @@ void marcarConsulta(
     char usuarioLogado[], 
     int disp[QTD_ESPECIALIDADES][QTD_DIAS][QTD_PERIODOS]
 );
+void cancelarConsulta(
+    Consulta lista[],
+    int *totalConsultas,
+    char usuarioLogado[],
+    int disp[QTD_ESPECIALIDADES][QTD_DIAS][QTD_PERIODOS]
+);
 void listarConsultas(
     Consulta lista[], 
     int totalConsultas, 
